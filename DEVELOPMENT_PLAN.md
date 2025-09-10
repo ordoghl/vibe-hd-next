@@ -31,11 +31,11 @@ This document contains step-by-step development tasks for building the helpdesk 
 ## Phase 2: Authentication System
 
 ### 2.1 Magic Link Authentication (Customers)
-- [ ] Create API endpoint POST /api/auth/request-magic-link that generates a unique token and sends email
-- [ ] Implement email service abstraction with development mode console output and production email provider support
-- [ ] Create API endpoint GET /api/auth/verify/[token] to verify magic link and create session
-- [ ] Implement magic link expiration logic (15 minutes) and single-use validation
-- [ ] Create email template for magic link delivery with professional branding
+- [x] Create API endpoint POST /api/auth/request-magic-link that generates a unique token and sends email
+- [x] Implement email service abstraction with development mode console output and production email provider support
+- [x] Create API endpoint GET /api/auth/verify/[token] to verify magic link and create session
+- [x] Implement magic link expiration logic (15 minutes) and single-use validation
+- [x] Create email template for magic link delivery with professional branding
 
 ### 2.2 Password Authentication (Agents/Admin)
 - [ ] Add password hash field to User model for agents and admins
