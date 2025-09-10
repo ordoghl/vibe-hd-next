@@ -9,3 +9,141 @@ datasource db {
   provider = "sqlite"
   url      = env("DATABASE_URL")
 }
+
+// User model for customers, agents, admins, and auditors
+model User {
+  id                String    @id @default(cuid())
+  email             String    @unique
+  name              String?
+  role              String    @default("customer") // customer, agent, admin, auditor
+  passwordHash      String?   // Only for agents/admins
+  totpSecret        String?   // For 2FA (agents/admins)
+  isActive          Boolean   @default(true)
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  // Relations
+  ticketsCreated    Ticket[]  @relation("CustomerTickets")
+  ticketsAssigned   Ticket[]  @relation("AssignedTickets")
+  comments          Comment[]
+  attachments       Attachment[]
+  sessions          Session[]
+
+  @@index([email])
+  @@index([role])
+}
+
+// Ticket model for support tickets
+model Ticket {
+  id                String    @id @default(cuid())
+  ticketNumber      String    @unique // Format: HELP-YYYY-NNNNNN
+  subject           String
+  description       String
+  status            String    @default("open") // open, in_progress, waiting_for_customer, resolved, closed
+  priority          String    @default("medium") // low, medium, high, urgent
+  category          String    // technical, billing, general, feature_request
+  tags              String?   // JSON array of tags
+  
+  // Timestamps
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  resolvedAt        DateTime?
+  
+  // SLA tracking
+  firstResponseAt   DateTime?
+  
+  // Relations
+  customerId        String
+  customer          User      @relation("CustomerTickets", fields: [customerId], references: [id])
+  
+  assignedAgentId   String?
+  assignedAgent     User?     @relation("AssignedTickets", fields: [assignedAgentId], references: [id])
+  
+  comments          Comment[]
+  attachments       Attachment[]
+
+  @@index([ticketNumber])
+  @@index([status])
+  @@index([priority])
+  @@index([category])
+  @@index([customerId])
+  @@index([assignedAgentId])
+  @@index([createdAt])
+}
+
+// Comment model for ticket replies and internal notes
+model Comment {
+  id                String    @id @default(cuid())
+  content           String    // Rich text content
+  isInternal        Boolean   @default(false) // Internal notes only visible to agents
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  
+  // Relations
+  ticketId          String
+  ticket            Ticket    @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  
+  authorId          String
+  author            User      @relation(fields: [authorId], references: [id])
+  
+  attachments       Attachment[]
+
+  @@index([ticketId])
+  @@index([authorId])
+  @@index([isInternal])
+}
+
+// Attachment model for file uploads
+model Attachment {
+  id                String    @id @default(cuid())
+  filename          String    // Stored filename
+  originalName      String    // Original filename from upload
+  mimeType          String
+  size              Int       // File size in bytes
+  path              String    // Storage path
+  createdAt         DateTime  @default(now())
+  
+  // Relations
+  ticketId          String?
+  ticket            Ticket?   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  
+  commentId         String?
+  comment           Comment?  @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  
+  uploadedById      String
+  uploadedBy        User      @relation(fields: [uploadedById], references: [id])
+
+  @@index([ticketId])
+  @@index([commentId])
+  @@index([uploadedById])
+}
+
+// Session model for authentication
+model Session {
+  id                String    @id @default(cuid())
+  token             String    @unique
+  expiresAt         DateTime
+  createdAt         DateTime  @default(now())
+  
+  // Relations
+  userId            String
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([token])
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+// MagicLink model for passwordless authentication
+model MagicLink {
+  id                String    @id @default(cuid())
+  email             String
+  token             String    @unique
+  expiresAt         DateTime
+  used              Boolean   @default(false)
+  createdAt         DateTime  @default(now())
+
+  @@index([token])
+  @@index([email])
+  @@index([expiresAt])
+}

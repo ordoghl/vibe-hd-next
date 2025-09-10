@@ -18,13 +18,13 @@ This document contains step-by-step development tasks for building the helpdesk 
 - [x] Set up database migration scripts and seed data for development
 
 ### 1.2 Core Database Models
-- [ ] Create User model with fields: id, email, name, role (customer/agent/admin/auditor), isActive, createdAt, updatedAt
-- [ ] Create Ticket model with fields: id, ticketNumber, subject, description, status, priority, category, customerId, assignedAgentId, tags, createdAt, updatedAt, resolvedAt
-- [ ] Create Comment model with fields: id, ticketId, authorId, content, isInternal, createdAt, updatedAt
-- [ ] Create Attachment model with fields: id, ticketId, commentId, filename, originalName, mimeType, size, path, uploadedBy, createdAt
-- [ ] Create Session model for authentication with fields: id, userId, token, expiresAt, createdAt
-- [ ] Create MagicLink model with fields: id, email, token, expiresAt, used, createdAt
-- [ ] Add proper indexes and relationships between models in Prisma schema
+- [x] Create User model with fields: id, email, name, role (customer/agent/admin/auditor), isActive, createdAt, updatedAt
+- [x] Create Ticket model with fields: id, ticketNumber, subject, description, status, priority, category, customerId, assignedAgentId, tags, createdAt, updatedAt, resolvedAt
+- [x] Create Comment model with fields: id, ticketId, authorId, content, isInternal, createdAt, updatedAt
+- [x] Create Attachment model with fields: id, ticketId, commentId, filename, originalName, mimeType, size, path, uploadedBy, createdAt
+- [x] Create Session model for authentication with fields: id, userId, token, expiresAt, createdAt
+- [x] Create MagicLink model with fields: id, email, token, expiresAt, used, createdAt
+- [x] Add proper indexes and relationships between models in Prisma schema
 
 ---
 
