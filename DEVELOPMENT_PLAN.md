@@ -129,12 +129,12 @@ This document contains step-by-step development tasks for building the helpdesk 
 - [x] Add quick stats cards showing open tickets, pending responses, etc.
 
 ### 5.3 Ticket Management Interface
-- [ ] Create /agent/tickets/[id] with enhanced ticket view
-- [ ] Add quick action buttons for status changes and assignment
-- [ ] Implement dual comment system (customer replies vs internal notes)
-- [ ] Add internal note indicator with distinct styling
-- [ ] Create agent presence indicators showing online agents
-- [ ] Implement @mention functionality for internal comments
+- [x] Create /agent/tickets/[id] with enhanced ticket view
+- [x] Add quick action buttons for status changes and assignment
+- [x] Implement dual comment system (customer replies vs internal notes)
+- [x] Add internal note indicator with distinct styling
+- [x] Create agent presence indicators showing online agents
+- [x] Implement @mention functionality for internal comments
 
 ### 5.4 Agent Tools
 - [ ] Create canned response management system
