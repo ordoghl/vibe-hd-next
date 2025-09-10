@@ -230,32 +230,50 @@ export default function NewTicketPage() {
 
         {/* Main Content */}
         <main className="max-w-4xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
-          <div className="bg-white shadow rounded-lg">
-            <div className="px-6 py-4 border-b border-gray-200">
-              <h2 className="text-lg font-medium text-gray-900">Submit a Support Request</h2>
-              <p className="mt-1 text-sm text-gray-500">
+          <div className="bg-white shadow-lg rounded-lg">
+            <div className="px-8 py-6 border-b border-gray-200">
+              <h2 className="text-2xl font-bold text-gray-900">Submit a Support Request</h2>
+              <p className="mt-2 text-gray-600">
                 Please provide as much detail as possible to help us assist you quickly.
               </p>
             </div>
 
-            <form onSubmit={handleSubmit} className="px-6 py-6 space-y-6">
+            <form onSubmit={handleSubmit} className="px-8 py-8 space-y-8">
               {/* General Error */}
               {errors.general && (
-                <div className="rounded-md bg-red-50 p-4">
-                  <div className="text-sm text-red-700">{errors.general}</div>
+                <div className="rounded-lg bg-red-50 border border-red-200 p-4 shadow-sm">
+                  <div className="flex">
+                    <div className="flex-shrink-0">
+                      <svg className="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
+                        <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
+                      </svg>
+                    </div>
+                    <div className="ml-3">
+                      <p className="text-sm font-medium text-red-800">{errors.general}</p>
+                    </div>
+                  </div>
                 </div>
               )}
 
               {/* Success Message */}
               {successMessage && (
-                <div className="rounded-md bg-green-50 p-4">
-                  <div className="text-sm text-green-700">{successMessage}</div>
+                <div className="rounded-lg bg-green-50 border border-green-200 p-4 shadow-sm">
+                  <div className="flex">
+                    <div className="flex-shrink-0">
+                      <svg className="h-5 w-5 text-green-400" viewBox="0 0 20 20" fill="currentColor">
+                        <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                      </svg>
+                    </div>
+                    <div className="ml-3">
+                      <p className="text-sm font-medium text-green-800">{successMessage}</p>
+                    </div>
+                  </div>
                 </div>
               )}
 
               {/* Subject */}
               <div>
-                <label htmlFor="subject" className="block text-sm font-medium text-gray-700">
+                <label htmlFor="subject" className="block text-sm font-semibold text-gray-700 mb-2">
                   Subject *
                 </label>
                 <input
@@ -263,100 +281,114 @@ export default function NewTicketPage() {
                   id="subject"
                   value={formData.subject}
                   onChange={(e) => handleInputChange('subject', e.target.value)}
-                  className={`mt-1 block w-full rounded-md border shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm text-gray-900 placeholder-gray-500 ${
-                    errors.subject ? 'border-red-300' : 'border-gray-300'
+                  className={`appearance-none block w-full px-4 py-3 border rounded-lg shadow-sm focus:outline-none focus:shadow-outline focus:border-blue-500 transition duration-150 ease-in-out sm:text-sm text-gray-900 placeholder-gray-500 ${
+                    errors.subject ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white hover:border-gray-400'
                   }`}
                   placeholder="Brief summary of your issue"
                   maxLength={255}
                   disabled={isSubmitting}
                 />
                 {errors.subject && (
-                  <p className="mt-1 text-sm text-red-600">{errors.subject}</p>
+                  <p className="mt-2 text-sm text-red-600 italic">{errors.subject}</p>
                 )}
-                <p className="mt-1 text-sm text-gray-500">
+                <p className="mt-1 text-xs text-gray-500">
                   {formData.subject.length}/255 characters
                 </p>
               </div>
 
               {/* Priority and Category Row */}
-              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
                 {/* Priority */}
                 <div>
-                  <label htmlFor="priority" className="block text-sm font-medium text-gray-700">
+                  <label htmlFor="priority" className="block text-sm font-semibold text-gray-700 mb-2">
                     Priority
                   </label>
-                  <select
-                    id="priority"
-                    value={formData.priority}
-                    onChange={(e) => handleInputChange('priority', e.target.value)}
-                    className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm text-gray-900"
-                    disabled={isSubmitting}
-                  >
-                    <option value="low">Low</option>
-                    <option value="medium">Medium</option>
-                    <option value="high">High</option>
-                    <option value="urgent">Urgent</option>
-                  </select>
+                  <div className="relative">
+                    <select
+                      id="priority"
+                      value={formData.priority}
+                      onChange={(e) => handleInputChange('priority', e.target.value)}
+                      className="appearance-none block w-full px-4 py-3 pr-8 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:shadow-outline focus:border-blue-500 transition duration-150 ease-in-out sm:text-sm text-gray-900 bg-white hover:border-gray-400"
+                      disabled={isSubmitting}
+                    >
+                      <option value="low">Low</option>
+                      <option value="medium">Medium</option>
+                      <option value="high">High</option>
+                      <option value="urgent">Urgent</option>
+                    </select>
+                    <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
+                      <svg className="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+                        <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/>
+                      </svg>
+                    </div>
+                  </div>
                 </div>
 
                 {/* Category */}
                 <div>
-                  <label htmlFor="category" className="block text-sm font-medium text-gray-700">
+                  <label htmlFor="category" className="block text-sm font-semibold text-gray-700 mb-2">
                     Category *
                   </label>
-                  <select
-                    id="category"
-                    value={formData.category}
-                    onChange={(e) => handleInputChange('category', e.target.value)}
-                    className={`mt-1 block w-full rounded-md border shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm text-gray-900 ${
-                      errors.category ? 'border-red-300' : 'border-gray-300'
-                    }`}
-                    disabled={isSubmitting}
-                  >
-                    <option value="">Select a category</option>
-                    <option value="technical">Technical Support</option>
-                    <option value="billing">Billing</option>
-                    <option value="general">General Question</option>
-                    <option value="feature_request">Feature Request</option>
-                  </select>
+                  <div className="relative">
+                    <select
+                      id="category"
+                      value={formData.category}
+                      onChange={(e) => handleInputChange('category', e.target.value)}
+                      className={`appearance-none block w-full px-4 py-3 pr-8 border rounded-lg shadow-sm focus:outline-none focus:shadow-outline focus:border-blue-500 transition duration-150 ease-in-out sm:text-sm text-gray-900 ${
+                        errors.category ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white hover:border-gray-400'
+                      }`}
+                      disabled={isSubmitting}
+                    >
+                      <option value="">Select a category</option>
+                      <option value="technical">Technical Support</option>
+                      <option value="billing">Billing</option>
+                      <option value="general">General Question</option>
+                      <option value="feature_request">Feature Request</option>
+                    </select>
+                    <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
+                      <svg className="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+                        <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/>
+                      </svg>
+                    </div>
+                  </div>
                   {errors.category && (
-                    <p className="mt-1 text-sm text-red-600">{errors.category}</p>
+                    <p className="mt-2 text-sm text-red-600 italic">{errors.category}</p>
                   )}
                 </div>
               </div>
 
               {/* Description */}
               <div>
-                <label htmlFor="description" className="block text-sm font-medium text-gray-700">
+                <label htmlFor="description" className="block text-sm font-semibold text-gray-700 mb-2">
                   Description *
                 </label>
                 <textarea
                   id="description"
-                  rows={6}
+                  rows={8}
                   value={formData.description}
                   onChange={(e) => handleInputChange('description', e.target.value)}
-                  className={`mt-1 block w-full rounded-md border shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm text-gray-900 placeholder-gray-500 ${
-                    errors.description ? 'border-red-300' : 'border-gray-300'
+                  className={`appearance-none block w-full px-4 py-3 border rounded-lg shadow-sm focus:outline-none focus:shadow-outline focus:border-blue-500 transition duration-150 ease-in-out sm:text-sm text-gray-900 placeholder-gray-500 resize-y ${
+                    errors.description ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white hover:border-gray-400'
                   }`}
                   placeholder="Please describe your issue in detail. Include steps to reproduce, error messages, or any other relevant information."
                   disabled={isSubmitting}
                 />
                 {errors.description && (
-                  <p className="mt-1 text-sm text-red-600">{errors.description}</p>
+                  <p className="mt-2 text-sm text-red-600 italic">{errors.description}</p>
                 )}
               </div>
 
               {/* File Upload */}
               <div>
-                <label className="block text-sm font-medium text-gray-700">
+                <label className="block text-sm font-semibold text-gray-700 mb-2">
                   Attachments (Optional)
                 </label>
                 <div className="mt-1">
                   <div
-                    className={`border-2 border-dashed rounded-md px-6 py-4 text-center transition-colors ${
+                    className={`border-2 border-dashed rounded-lg px-8 py-6 text-center transition-all duration-200 ${
                       isDragOver
-                        ? 'border-blue-400 bg-blue-50'
-                        : 'border-gray-300 hover:border-gray-400'
+                        ? 'border-blue-400 bg-blue-50 scale-105'
+                        : 'border-gray-300 hover:border-blue-300 hover:bg-gray-50'
                     }`}
                     onDragOver={handleDragOver}
                     onDragLeave={handleDragLeave}
@@ -374,44 +406,44 @@ export default function NewTicketPage() {
                     <svg className="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 48 48">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" />
                     </svg>
-                    <p className="mt-2 text-sm text-gray-600">
+                    <p className="mt-3 text-sm text-gray-600">
                       <button
                         type="button"
-                        className="font-medium text-blue-600 hover:text-blue-500"
+                        className="font-semibold text-blue-600 hover:text-blue-500 transition duration-150 ease-in-out"
                         onClick={() => fileInputRef.current?.click()}
                         disabled={isSubmitting}
                       >
                         Click to upload
                       </button>
-                      {' '}or drag and drop
+                      {' '}or drag and drop files here
                     </p>
-                    <p className="mt-1 text-xs text-gray-500">
+                    <p className="mt-2 text-xs text-gray-500">
                       Images, PDFs, documents, or archives up to 10MB each (max 50MB total, 5 files)
                     </p>
                   </div>
 
                   {errors.files && (
-                    <p className="mt-2 text-sm text-red-600">{errors.files}</p>
+                    <p className="mt-3 text-sm text-red-600 italic bg-red-50 border border-red-200 rounded-lg p-3">{errors.files}</p>
                   )}
 
                   {/* File List */}
                   {uploadedFiles.length > 0 && (
-                    <div className="mt-4 space-y-2">
-                      <h4 className="text-sm font-medium text-gray-700">Selected Files</h4>
+                    <div className="mt-6 space-y-3">
+                      <h4 className="text-sm font-semibold text-gray-700">Selected Files</h4>
                       {uploadedFiles.map((uploadedFile) => (
                         <div
                           key={uploadedFile.id}
-                          className="flex items-center justify-between p-3 bg-gray-50 rounded-md"
+                          className="flex items-center justify-between p-4 bg-gray-50 border border-gray-200 rounded-lg hover:bg-gray-100 transition duration-150 ease-in-out"
                         >
                           <div className="flex items-center space-x-3">
-                            <svg className="h-6 w-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg className="h-6 w-6 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
                             </svg>
                             <div>
-                              <p className="text-sm font-medium text-gray-900">
+                              <p className="text-sm font-semibold text-gray-900">
                                 {uploadedFile.file.name}
                               </p>
-                              <p className="text-sm text-gray-500">
+                              <p className="text-xs text-gray-500">
                                 {formatFileSize(uploadedFile.file.size)}
                               </p>
                             </div>
@@ -419,8 +451,9 @@ export default function NewTicketPage() {
                           <button
                             type="button"
                             onClick={() => removeFile(uploadedFile.id)}
-                            className="text-red-600 hover:text-red-800"
+                            className="p-1 text-red-500 hover:text-red-700 hover:bg-red-50 rounded-md transition duration-150 ease-in-out"
                             disabled={isSubmitting}
+                            title="Remove file"
                           >
                             <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -434,11 +467,11 @@ export default function NewTicketPage() {
               </div>
 
               {/* Submit Button */}
-              <div className="flex justify-end space-x-3">
+              <div className="flex flex-col sm:flex-row sm:justify-end space-y-3 sm:space-y-0 sm:space-x-4 pt-6 border-t border-gray-200">
                 <button
                   type="button"
                   onClick={() => router.back()}
-                  className="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                  className="w-full sm:w-auto px-6 py-3 border border-gray-300 rounded-lg text-sm font-semibold text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:shadow-outline transition duration-150 ease-in-out"
                   disabled={isSubmitting}
                 >
                   Cancel
@@ -446,7 +479,7 @@ export default function NewTicketPage() {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full sm:w-auto px-8 py-3 border border-transparent rounded-lg shadow-lg text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:shadow-outline disabled:opacity-50 disabled:cursor-not-allowed transition duration-150 ease-in-out"
                 >
                   {isSubmitting && (
                     <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-white inline" fill="none" viewBox="0 0 24 24">
