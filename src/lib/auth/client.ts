@@ -102,15 +102,24 @@ export function getDashboardUrl(userRole: string): string {
 export function getRedirectUrl(user: User | null, currentPath: string): string | null {
   // If not authenticated and trying to access protected routes
   if (!user) {
+    const publicPaths = ['/agent/login', '/agent/reset-password', '/login', '/'];
     const protectedPaths = ['/dashboard', '/agent', '/audit', '/tickets'];
+    
+    // Allow access to public paths
+    if (publicPaths.some(path => currentPath.startsWith(path))) {
+      return null;
+    }
+    
+    // Redirect to login for protected paths
     if (protectedPaths.some(path => currentPath.startsWith(path))) {
       return '/login';
     }
     return null;
   }
 
-  // If authenticated and trying to access login page
-  if (currentPath === '/login' || currentPath === '/') {
+  // If authenticated and trying to access login pages
+  const loginPaths = ['/login', '/agent/login', '/'];
+  if (loginPaths.some(path => currentPath === path)) {
     return getDashboardUrl(user.role);
   }
 

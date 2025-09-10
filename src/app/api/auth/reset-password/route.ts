@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { generateToken } from '@/lib/auth/tokens';
-import { sendEmail } from '@/lib/email/email-service';
+import { createEmailService } from '@/lib/email/email-service';
 import { passwordResetEmailTemplate } from '@/lib/email/templates';
 
 export async function POST(request: NextRequest) {
@@ -50,7 +50,8 @@ export async function POST(request: NextRequest) {
         expiryMinutes: 60
       });
 
-      await sendEmail({
+      const emailService = createEmailService();
+      await emailService.sendEmail({
         to: user.email,
         subject: 'Password Reset Request - Helpdesk',
         html: emailContent.html,
