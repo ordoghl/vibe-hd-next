@@ -136,7 +136,7 @@ export const POST = withTicketOwnership(getTicketCustomerId)(async (request: Aut
     }
 
     // Get optional comment ID from form data (for comment attachments)
-    const commentId = formData.fields.commentId?.[0]?.toString();
+    const commentId = formData.fields.commentId?.[0];
 
     // Validate comment ID if provided
     if (commentId) {

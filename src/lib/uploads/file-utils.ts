@@ -1,4 +1,3 @@
-import { IncomingForm, File as FormidableFile, Fields, Files } from 'formidable';
 import { NextRequest } from 'next/server';
 import path from 'path';
 import fs from 'fs/promises';
@@ -86,26 +85,6 @@ export function generateSecureFilename(originalName: string, mimeType: string): 
   return `${timestamp}-${hash}${ext}`;
 }
 
-// Validate file type and size
-export function validateFile(file: FormidableFile): { valid: boolean; error?: string } {
-  // Check file size
-  if (file.size > MAX_FILE_SIZE) {
-    return {
-      valid: false,
-      error: `File ${file.originalFilename} exceeds maximum size of ${MAX_FILE_SIZE / (1024 * 1024)}MB`
-    };
-  }
-
-  // Check MIME type
-  if (!file.mimetype || !ALLOWED_MIME_TYPES.includes(file.mimetype)) {
-    return {
-      valid: false,
-      error: `File ${file.originalFilename} has unsupported type: ${file.mimetype}`
-    };
-  }
-
-  return { valid: true };
-}
 
 // Check if file type is image
 export function isImageFile(mimeType: string): boolean {
@@ -133,105 +112,120 @@ export async function generateThumbnail(
   }
 }
 
-// Parse multipart form data
+// Parse multipart form data using Next.js FormData API
 export async function parseMultipartForm(request: NextRequest): Promise<{
-  fields: Fields;
-  files: Files;
+  fields: Record<string, string[]>;
+  files: UploadedFile[];
 }> {
-  return new Promise((resolve, reject) => {
-    const form = new IncomingForm({
-      maxFileSize: MAX_FILE_SIZE,
-      maxTotalFileSize: MAX_TOTAL_SIZE,
-      maxFiles: MAX_FILES_PER_UPLOAD,
-      allowEmptyFiles: false,
-      keepExtensions: true,
-    });
+  try {
+    const formData = await request.formData();
+    const fields: Record<string, string[]> = {};
+    const files: UploadedFile[] = [];
 
-    // Convert NextRequest to Node.js IncomingMessage format
-    const req = request as unknown as Parameters<typeof form.parse>[0];
-    
-    form.parse(req, (err, fields, files) => {
-      if (err) {
-        reject(err);
+    // Process form entries
+    for (const [key, value] of formData.entries()) {
+      if (value instanceof File) {
+        // Handle file upload
+        if (value.size === 0) continue; // Skip empty files
+        
+        // Validate file size
+        if (value.size > MAX_FILE_SIZE) {
+          throw new Error(`File ${value.name} exceeds maximum size of ${MAX_FILE_SIZE / (1024 * 1024)}MB`);
+        }
+
+        // Validate MIME type
+        if (!ALLOWED_MIME_TYPES.includes(value.type)) {
+          throw new Error(`File ${value.name} has unsupported type: ${value.type}`);
+        }
+
+        // Convert File to buffer and create temp file
+        const buffer = Buffer.from(await value.arrayBuffer());
+        const tempDir = path.join(process.cwd(), 'temp');
+        await fs.mkdir(tempDir, { recursive: true });
+        
+        const tempFilename = `temp_${Date.now()}_${crypto.randomBytes(8).toString('hex')}`;
+        const tempPath = path.join(tempDir, tempFilename);
+        
+        await fs.writeFile(tempPath, buffer);
+
+        files.push({
+          filename: tempFilename,
+          originalName: value.name,
+          mimeType: value.type,
+          size: value.size,
+          path: tempPath
+        });
       } else {
-        resolve({ fields, files });
+        // Handle regular form fields
+        if (!fields[key]) {
+          fields[key] = [];
+        }
+        fields[key].push(value.toString());
       }
-    });
-  });
+    }
+
+    // Validate file count
+    if (files.length > MAX_FILES_PER_UPLOAD) {
+      throw new Error(`Too many files. Maximum ${MAX_FILES_PER_UPLOAD} files allowed per upload`);
+    }
+
+    // Validate total size
+    const totalSize = files.reduce((sum, file) => sum + file.size, 0);
+    if (totalSize > MAX_TOTAL_SIZE) {
+      throw new Error(`Total file size exceeds limit of ${MAX_TOTAL_SIZE / (1024 * 1024)}MB`);
+    }
+
+    return { fields, files };
+  } catch (error) {
+    console.error('Error parsing multipart form:', error);
+    throw error;
+  }
 }
 
 // Process and store uploaded files
 export async function processUploadedFiles(
-  files: Files,
+  files: UploadedFile[],
   ticketId: string
 ): Promise<UploadResult> {
   try {
     const uploadDir = await ensureUploadDirectories(ticketId);
     const processedFiles: UploadedFile[] = [];
     
-    // Convert files object to array
-    const fileArray = Object.values(files).flat().filter((f): f is FormidableFile => f !== undefined);
-    
-    if (fileArray.length === 0) {
+    if (files.length === 0) {
       return {
         success: false,
         error: 'No files to upload'
       };
     }
 
-    if (fileArray.length > MAX_FILES_PER_UPLOAD) {
-      return {
-        success: false,
-        error: `Too many files. Maximum ${MAX_FILES_PER_UPLOAD} files allowed per upload`
-      };
-    }
-
-    // Calculate total size
-    const totalSize = fileArray.reduce((sum, file) => sum + file.size, 0);
-    if (totalSize > MAX_TOTAL_SIZE) {
-      return {
-        success: false,
-        error: `Total file size exceeds limit of ${MAX_TOTAL_SIZE / (1024 * 1024)}MB`
-      };
-    }
-
     // Process each file
-    for (const file of fileArray) {
-      // Validate file
-      const validation = validateFile(file);
-      if (!validation.valid) {
-        return {
-          success: false,
-          error: validation.error
-        };
-      }
-
+    for (const file of files) {
       // Generate secure filename
       const secureFilename = generateSecureFilename(
-        file.originalFilename || 'unnamed',
-        file.mimetype || 'application/octet-stream'
+        file.originalName,
+        file.mimeType
       );
       
       const finalPath = path.join(uploadDir, secureFilename);
       
-      // Move file from temp location
-      await fs.rename(file.filepath, finalPath);
+      // Move file from temp location to final location
+      await fs.rename(file.path, finalPath);
       
       // Generate thumbnail for images
-      if (isImageFile(file.mimetype || '')) {
+      if (isImageFile(file.mimeType)) {
         const thumbnailPath = path.join(uploadDir, 'thumbnails', secureFilename);
         try {
           await generateThumbnail(finalPath, thumbnailPath);
         } catch (error) {
-          console.warn('Failed to generate thumbnail for', file.originalFilename, error);
+          console.warn('Failed to generate thumbnail for', file.originalName, error);
           // Continue processing even if thumbnail generation fails
         }
       }
 
       processedFiles.push({
         filename: secureFilename,
-        originalName: file.originalFilename || 'unnamed',
-        mimeType: file.mimetype || 'application/octet-stream',
+        originalName: file.originalName,
+        mimeType: file.mimeType,
         size: file.size,
         path: path.relative(process.cwd(), finalPath)
       });
