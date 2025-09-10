@@ -56,13 +56,13 @@ This document contains step-by-step development tasks for building the helpdesk 
 ## Phase 3: Core API Development
 
 ### 3.1 Ticket Management APIs
-- [ ] Create API endpoint GET /api/tickets with role-based filtering (customers see own tickets, agents see all)
-- [ ] Implement pagination, sorting, and filtering (by status, priority, category, date range) for ticket listing
-- [ ] Create API endpoint POST /api/tickets for creating new tickets with validation
-- [ ] Create API endpoint GET /api/tickets/[id] for retrieving ticket details with authorization checks
-- [ ] Create API endpoint PATCH /api/tickets/[id] for updating ticket properties (status, priority, assignment)
-- [ ] Implement ticket number generation with format HELP-YYYY-NNNNNN
-- [ ] Add SLA timer calculations for response and resolution times
+- [x] Create API endpoint GET /api/tickets with role-based filtering (customers see own tickets, agents see all)
+- [x] Implement pagination, sorting, and filtering (by status, priority, category, date range) for ticket listing
+- [x] Create API endpoint POST /api/tickets for creating new tickets with validation
+- [x] Create API endpoint GET /api/tickets/[id] for retrieving ticket details with authorization checks
+- [x] Create API endpoint PATCH /api/tickets/[id] for updating ticket properties (status, priority, assignment)
+- [x] Implement ticket number generation with format HELP-YYYY-NNNNNN
+- [x] Add SLA timer calculations for response and resolution times
 
 ### 3.2 Comment System APIs
 - [ ] Create API endpoint POST /api/tickets/[id]/comments for adding replies and internal comments
