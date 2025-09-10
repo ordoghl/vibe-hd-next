@@ -45,11 +45,11 @@ This document contains step-by-step development tasks for building the helpdesk 
 - [x] Create API endpoint POST /api/auth/setup-2fa and POST /api/auth/verify-2fa
 
 ### 2.3 Session Management
-- [ ] Implement secure session token generation using crypto library
-- [ ] Create middleware to validate session tokens and attach user to request
-- [ ] Add role-based access control middleware for different user types
-- [ ] Create API endpoint POST /api/auth/logout to invalidate sessions
-- [ ] Implement session expiration and refresh logic
+- [x] Implement secure session token generation using crypto library
+- [x] Create middleware to validate session tokens and attach user to request
+- [x] Add role-based access control middleware for different user types
+- [x] Create API endpoint POST /api/auth/logout to invalidate sessions
+- [x] Implement session expiration and refresh logic
 
 ---
 

@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { verifyPassword } from '@/lib/auth/password';
-import { generateSessionToken } from '@/lib/auth/tokens';
+import { createSession, getSessionCookieOptions } from '@/lib/auth/session';
+import { SESSION_CONFIG, getSessionExpiryDate } from '@/lib/auth/tokens';
 import { verifyTotp } from '@/lib/auth/totp';
 
 export async function POST(request: NextRequest) {
@@ -80,19 +81,9 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // Generate session token
-    const sessionToken = generateSessionToken();
-    const expiresAt = new Date();
-    expiresAt.setDate(expiresAt.getDate() + 7); // 7 days
-
-    // Create session
-    await prisma.session.create({
-      data: {
-        token: sessionToken,
-        userId: user.id,
-        expiresAt,
-      },
-    });
+    // Create session using centralized session management
+    const sessionToken = await createSession(user.id, user.role);
+    const expiresAt = getSessionExpiryDate(user.role);
 
     // Set session cookie
     const response = NextResponse.json({
@@ -105,13 +96,11 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    response.cookies.set('session-token', sessionToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      expires: expiresAt,
-      path: '/',
-    });
+    response.cookies.set(
+      SESSION_CONFIG.COOKIE_NAME, 
+      sessionToken, 
+      getSessionCookieOptions(expiresAt)
+    );
 
     return response;
   } catch (error) {

@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
-import { generateSessionToken } from '@/lib/auth/tokens';
+import { createSession, getSessionCookieOptions } from '@/lib/auth/session';
+import { SESSION_CONFIG, getSessionExpiryDate } from '@/lib/auth/tokens';
 
-const SESSION_EXPIRY_DAYS = 30;
 
 export async function GET(
   request: NextRequest,
@@ -77,25 +77,9 @@ export async function GET(
       data: { used: true }
     });
 
-    // Clean up old sessions for this user
-    await prisma.session.deleteMany({
-      where: {
-        userId: user.id,
-        expiresAt: { lte: new Date() }
-      }
-    });
-
-    // Create new session
-    const sessionToken = generateSessionToken();
-    const expiresAt = new Date(Date.now() + SESSION_EXPIRY_DAYS * 24 * 60 * 60 * 1000);
-
-    await prisma.session.create({
-      data: {
-        token: sessionToken,
-        userId: user.id,
-        expiresAt
-      }
-    });
+    // Create new session using centralized session management
+    const sessionToken = await createSession(user.id, user.role);
+    const expiresAt = getSessionExpiryDate(user.role);
 
     // Determine redirect URL based on user role
     let redirectUrl = '/dashboard'; // Default for customers
@@ -108,14 +92,12 @@ export async function GET(
     // Create response with redirect
     const response = NextResponse.redirect(new URL(redirectUrl, request.url));
     
-    // Set session cookie
-    response.cookies.set('session', sessionToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      maxAge: SESSION_EXPIRY_DAYS * 24 * 60 * 60,
-      path: '/'
-    });
+    // Set session cookie using standardized options
+    response.cookies.set(
+      SESSION_CONFIG.COOKIE_NAME, 
+      sessionToken, 
+      getSessionCookieOptions(expiresAt)
+    );
 
     return response;
   } catch (error) {
