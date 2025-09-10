@@ -215,6 +215,7 @@ export default function AgentTicketDetail() {
     }, 300);
 
     return () => clearTimeout(timeoutId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ticketSearchQuery, showMergeModal]);
 
   const handleReplySubmit = async (e: React.FormEvent) => {
@@ -403,12 +404,23 @@ export default function AgentTicketDetail() {
         credentials: 'include',
       });
       
-      if (!response.ok) throw new Error('Failed to search tickets');
+      if (!response.ok) {
+        console.error('Search response not ok:', response.status);
+        throw new Error('Failed to search tickets');
+      }
       
       const data = await response.json();
-      // Filter out the current ticket from results
-      const filteredTickets = data.tickets.filter((t: Ticket) => t.id !== ticketId);
-      setMergeTargetTickets(filteredTickets);
+      console.log('Search response data:', data); // Debug log
+      
+      // Check if data has tickets array
+      if (data && data.tickets && Array.isArray(data.tickets)) {
+        // Filter out the current ticket from results
+        const filteredTickets = data.tickets.filter((t: Ticket) => t.id !== ticketId);
+        setMergeTargetTickets(filteredTickets);
+      } else {
+        console.error('Unexpected response format:', data);
+        setMergeTargetTickets([]);
+      }
     } catch (err) {
       console.error('Error searching tickets:', err);
       setMergeTargetTickets([]);

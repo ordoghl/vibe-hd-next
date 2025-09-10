@@ -30,18 +30,7 @@ export const GET = withAuth(async (request: AuthenticatedRequest) => {
     const createdBefore = searchParams.get('createdBefore');
 
     // Build where clause based on user role
-    const whereClause: {
-      customerId?: string;
-      status?: string;
-      priority?: string;
-      category?: string;
-      assignedAgentId?: string;
-      OR?: Array<{ [key: string]: { contains: string; mode: string } }>;
-      createdAt?: {
-        gte?: Date;
-        lte?: Date;
-      };
-    } = {};
+    const whereClause: any = {};
 
     // Role-based filtering
     if (user.role === 'customer') {
@@ -74,16 +63,17 @@ export const GET = withAuth(async (request: AuthenticatedRequest) => {
     }
 
     // Search in subject, description, ticket number, and customer info
+    // Note: SQLite doesn't support case-insensitive mode, using contains without mode
     if (search) {
       whereClause.OR = [
-        { subject: { contains: search, mode: 'insensitive' } },
-        { description: { contains: search, mode: 'insensitive' } },
-        { ticketNumber: { contains: search, mode: 'insensitive' } },
+        { subject: { contains: search } },
+        { description: { contains: search } },
+        { ticketNumber: { contains: search } },
         { 
           customer: {
             OR: [
-              { name: { contains: search, mode: 'insensitive' } },
-              { email: { contains: search, mode: 'insensitive' } }
+              { name: { contains: search } },
+              { email: { contains: search } }
             ]
           }
         }
