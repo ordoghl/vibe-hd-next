@@ -28,6 +28,7 @@ model User {
   comments          Comment[]
   attachments       Attachment[]
   sessions          Session[]
+  cannedResponses   CannedResponse[]
 
   @@index([email])
   @@index([role])
@@ -160,4 +161,23 @@ model PasswordResetToken {
   @@index([token])
   @@index([email])
   @@index([expiresAt])
+}
+
+// CannedResponse model for agent saved responses
+model CannedResponse {
+  id                String    @id @default(cuid())
+  title             String    // Short title for the response
+  content           String    // The response content
+  category          String?   // Optional category for organization
+  isActive          Boolean   @default(true)
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  
+  // Relations
+  createdById       String
+  createdBy         User      @relation(fields: [createdById], references: [id])
+
+  @@index([createdById])
+  @@index([category])
+  @@index([isActive])
 }

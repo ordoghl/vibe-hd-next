@@ -137,7 +137,7 @@ This document contains step-by-step development tasks for building the helpdesk 
 - [x] Implement @mention functionality for internal comments
 
 ### 5.4 Agent Tools
-- [ ] Create canned response management system
+- [x] Create canned response management system
 - [ ] Add ticket merge functionality for duplicate issues
 - [ ] Implement ticket escalation workflow
 - [ ] Create keyboard shortcuts for common actions

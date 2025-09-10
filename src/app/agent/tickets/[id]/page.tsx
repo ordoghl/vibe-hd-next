@@ -69,6 +69,13 @@ interface Agent {
   name: string | null;
 }
 
+interface CannedResponse {
+  id: string;
+  title: string;
+  content: string;
+  category: string | null;
+}
+
 export default function AgentTicketDetail() {
   const params = useParams();
   const router = useRouter();
@@ -84,6 +91,9 @@ export default function AgentTicketDetail() {
   const [mentionSuggestions, setMentionSuggestions] = useState<Agent[]>([]);
   const [showMentions, setShowMentions] = useState(false);
   const [cursorPosition, setCursorPosition] = useState(0);
+  const [cannedResponses, setCannedResponses] = useState<CannedResponse[]>([]);
+  const [showCannedResponses, setShowCannedResponses] = useState(false);
+  const [cannedResponseSearch, setCannedResponseSearch] = useState('');
   
   // Quick action states
   const [updatingStatus, setUpdatingStatus] = useState(false);
@@ -161,14 +171,31 @@ export default function AgentTicketDetail() {
     }
   }, [user]);
 
+  // Fetch canned responses
+  const fetchCannedResponses = useCallback(async () => {
+    try {
+      const response = await fetch('/api/canned-responses?limit=100', {
+        credentials: 'include',
+      });
+      
+      if (!response.ok) return;
+      
+      const data = await response.json();
+      setCannedResponses(data.cannedResponses || []);
+    } catch (err) {
+      console.error('Error fetching canned responses:', err);
+    }
+  }, []);
+
   useEffect(() => {
     fetchTicket();
     fetchAgents();
+    fetchCannedResponses();
     
     // Poll for updates every 30 seconds
     const interval = setInterval(fetchTicket, 30000);
     return () => clearInterval(interval);
-  }, [fetchTicket, fetchAgents]);
+  }, [fetchTicket, fetchAgents, fetchCannedResponses]);
 
   const handleReplySubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -333,6 +360,25 @@ export default function AgentTicketDetail() {
     setReplyContent(newContent);
     setShowMentions(false);
   };
+
+  // Canned response functions
+  const insertCannedResponse = (response: CannedResponse) => {
+    const currentContent = replyContent.trim();
+    const separator = currentContent ? '\n\n' : '';
+    setReplyContent(currentContent + separator + response.content);
+    setShowCannedResponses(false);
+    setCannedResponseSearch('');
+  };
+
+  const filteredCannedResponses = cannedResponses.filter(response => {
+    if (!cannedResponseSearch) return true;
+    const searchTerm = cannedResponseSearch.toLowerCase();
+    return (
+      response.title.toLowerCase().includes(searchTerm) ||
+      response.content.toLowerCase().includes(searchTerm) ||
+      (response.category && response.category.toLowerCase().includes(searchTerm))
+    );
+  });
 
   // Helper functions
   const getStatusBadgeColor = (status: string) => {
@@ -653,7 +699,80 @@ export default function AgentTicketDetail() {
                   {/* Reply Form */}
                   {!['closed'].includes(ticket.status) && user && ['agent', 'admin'].includes(user.role) && (
                     <div className="bg-white shadow rounded-lg p-6">
-                      <h3 className="text-lg font-medium text-gray-900 mb-4">Add Reply</h3>
+                      <div className="flex items-center justify-between mb-4">
+                        <h3 className="text-lg font-medium text-gray-900">Add Reply</h3>
+                        {cannedResponses.length > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => setShowCannedResponses(!showCannedResponses)}
+                            className="text-blue-600 hover:text-blue-500 text-sm font-medium"
+                          >
+                            {showCannedResponses ? 'Hide' : 'Use'} Canned Responses
+                          </button>
+                        )}
+                      </div>
+
+                      {/* Canned Responses Panel */}
+                      {showCannedResponses && (
+                        <div className="mb-4 p-4 bg-gray-50 rounded-lg border">
+                          <div className="mb-3">
+                            <input
+                              type="text"
+                              placeholder="Search canned responses..."
+                              value={cannedResponseSearch}
+                              onChange={(e) => setCannedResponseSearch(e.target.value)}
+                              className="block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm text-gray-900"
+                            />
+                          </div>
+                          <div className="max-h-60 overflow-y-auto space-y-2">
+                            {filteredCannedResponses.length === 0 ? (
+                              <p className="text-sm text-gray-500 text-center py-4">
+                                {cannedResponseSearch ? 'No canned responses match your search' : 'No canned responses available'}
+                              </p>
+                            ) : (
+                              filteredCannedResponses.map((response) => (
+                                <div
+                                  key={response.id}
+                                  className="p-3 bg-white rounded border hover:bg-blue-50 cursor-pointer"
+                                  onClick={() => insertCannedResponse(response)}
+                                >
+                                  <div className="flex items-start justify-between">
+                                    <div className="flex-1 min-w-0">
+                                      <div className="flex items-center space-x-2">
+                                        <h4 className="text-sm font-medium text-gray-900 truncate">
+                                          {response.title}
+                                        </h4>
+                                        {response.category && (
+                                          <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-800">
+                                            {response.category}
+                                          </span>
+                                        )}
+                                      </div>
+                                      <p className="mt-1 text-sm text-gray-600 line-clamp-2">
+                                        {response.content.length > 100 
+                                          ? response.content.substring(0, 100) + '...'
+                                          : response.content
+                                        }
+                                      </p>
+                                    </div>
+                                    <button
+                                      type="button"
+                                      className="ml-2 text-blue-600 hover:text-blue-500 text-xs font-medium"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        insertCannedResponse(response);
+                                      }}
+                                    >
+                                      Insert
+                                    </button>
+                                  </div>
+                                </div>
+                              ))
+                            )}
+                          </div>
+                        </div>
+                      )}
+
                       <form onSubmit={handleReplySubmit}>
                         <div className="mb-4">
                           <div className="flex items-center space-x-4 mb-3">
