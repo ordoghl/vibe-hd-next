@@ -104,12 +104,12 @@ This document contains step-by-step development tasks for building the helpdesk 
 - [x] Add success confirmation and redirect to ticket details after creation
 
 ### 4.4 Ticket Detail View
-- [ ] Create /tickets/[id] page showing full ticket details
-- [ ] Display ticket properties in organized header section
-- [ ] Implement comment thread with chronological ordering
-- [ ] Add reply form at bottom of comment thread
-- [ ] Display file attachments with download links and previews
-- [ ] Implement real-time updates for new comments using polling or websockets
+- [x] Create /tickets/[id] page showing full ticket details
+- [x] Display ticket properties in organized header section
+- [x] Implement comment thread with chronological ordering
+- [x] Add reply form at bottom of comment thread
+- [x] Display file attachments with download links and previews
+- [x] Implement real-time updates for new comments using polling or websockets
 
 ---
 

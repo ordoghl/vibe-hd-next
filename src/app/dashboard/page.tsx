@@ -301,7 +301,10 @@ export default function Dashboard() {
                   <ul className="divide-y divide-gray-200">
                     {tickets.map((ticket) => (
                       <li key={ticket.id}>
-                        <div className="px-4 py-4 sm:px-6 hover:bg-gray-50">
+                        <a 
+                          href={`/tickets/${ticket.id}`}
+                          className="block px-4 py-4 sm:px-6 hover:bg-gray-50 transition-colors duration-200"
+                        >
                           <div className="flex items-center justify-between">
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center space-x-3">
@@ -347,7 +350,7 @@ export default function Dashboard() {
                               </svg>
                             </div>
                           </div>
-                        </div>
+                        </a>
                       </li>
                     ))}
                   </ul>
