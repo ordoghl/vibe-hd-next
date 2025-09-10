@@ -72,12 +72,12 @@ This document contains step-by-step development tasks for building the helpdesk 
 - [x] Implement comment edit and delete functionality for agents
 
 ### 3.3 File Attachment APIs
-- [ ] Create API endpoint POST /api/tickets/[id]/attachments for file uploads with multipart form data
-- [ ] Implement file type validation and size limits (10MB per file, 50MB per ticket)
-- [ ] Set up secure file storage structure organized by ticket ID
-- [ ] Create API endpoint GET /api/attachments/[id] with authorization checks
-- [ ] Implement virus scanning stub (interface for future integration)
-- [ ] Add image thumbnail generation for preview functionality
+- [x] Create API endpoint POST /api/tickets/[id]/attachments for file uploads with multipart form data
+- [x] Implement file type validation and size limits (10MB per file, 50MB per ticket)
+- [x] Set up secure file storage structure organized by ticket ID
+- [x] Create API endpoint GET /api/attachments/[id] with authorization checks
+- [x] Implement virus scanning stub (interface for future integration)
+- [x] Add image thumbnail generation for preview functionality
 
 ---
 

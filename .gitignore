@@ -45,3 +45,6 @@ next-env.d.ts
 # prisma database files
 prisma/*.db
 prisma/*.db-journal
+
+# uploaded files
+/uploads
