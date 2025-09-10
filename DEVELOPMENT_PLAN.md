@@ -122,11 +122,11 @@ This document contains step-by-step development tasks for building the helpdesk 
 - [x] Add password reset flow for agents
 
 ### 5.2 Agent Dashboard
-- [ ] Create /agent/dashboard with comprehensive ticket queue
-- [ ] Implement data table with columns: ticket#, subject, customer, status, priority, assigned to, last update
-- [ ] Add advanced filtering sidebar (status, priority, category, assigned agent, date range)
-- [ ] Implement bulk actions for ticket management
-- [ ] Add quick stats cards showing open tickets, pending responses, etc.
+- [x] Create /agent/dashboard with comprehensive ticket queue
+- [x] Implement data table with columns: ticket#, subject, customer, status, priority, assigned to, last update
+- [x] Add advanced filtering sidebar (status, priority, category, assigned agent, date range)
+- [x] Implement bulk actions for ticket management
+- [x] Add quick stats cards showing open tickets, pending responses, etc.
 
 ### 5.3 Ticket Management Interface
 - [ ] Create /agent/tickets/[id] with enhanced ticket view
