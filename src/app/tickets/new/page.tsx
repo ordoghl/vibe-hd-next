@@ -263,7 +263,7 @@ export default function NewTicketPage() {
                   id="subject"
                   value={formData.subject}
                   onChange={(e) => handleInputChange('subject', e.target.value)}
-                  className={`mt-1 block w-full rounded-md border shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm ${
+                  className={`mt-1 block w-full rounded-md border shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm text-gray-900 placeholder-gray-500 ${
                     errors.subject ? 'border-red-300' : 'border-gray-300'
                   }`}
                   placeholder="Brief summary of your issue"
@@ -289,7 +289,7 @@ export default function NewTicketPage() {
                     id="priority"
                     value={formData.priority}
                     onChange={(e) => handleInputChange('priority', e.target.value)}
-                    className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+                    className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm text-gray-900"
                     disabled={isSubmitting}
                   >
                     <option value="low">Low</option>
@@ -308,7 +308,7 @@ export default function NewTicketPage() {
                     id="category"
                     value={formData.category}
                     onChange={(e) => handleInputChange('category', e.target.value)}
-                    className={`mt-1 block w-full rounded-md border shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm ${
+                    className={`mt-1 block w-full rounded-md border shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm text-gray-900 ${
                       errors.category ? 'border-red-300' : 'border-gray-300'
                     }`}
                     disabled={isSubmitting}
@@ -335,7 +335,7 @@ export default function NewTicketPage() {
                   rows={6}
                   value={formData.description}
                   onChange={(e) => handleInputChange('description', e.target.value)}
-                  className={`mt-1 block w-full rounded-md border shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm ${
+                  className={`mt-1 block w-full rounded-md border shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm text-gray-900 placeholder-gray-500 ${
                     errors.description ? 'border-red-300' : 'border-gray-300'
                   }`}
                   placeholder="Please describe your issue in detail. Include steps to reproduce, error messages, or any other relevant information."
