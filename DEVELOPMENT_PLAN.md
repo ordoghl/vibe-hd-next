@@ -84,10 +84,10 @@ This document contains step-by-step development tasks for building the helpdesk 
 ## Phase 4: Customer Portal UI
 
 ### 4.1 Authentication Pages
-- [ ] Create /login page with email input for magic link request
-- [ ] Create /auth/verify page to handle magic link verification
-- [ ] Implement loading states and error handling for authentication flow
-- [ ] Add session persistence and automatic redirect after login
+- [x] Create /login page with email input for magic link request
+- [x] Create /auth/verify page to handle magic link verification
+- [x] Implement loading states and error handling for authentication flow
+- [x] Add session persistence and automatic redirect after login
 
 ### 4.2 Customer Dashboard
 - [ ] Create /dashboard page showing list of customer's tickets
