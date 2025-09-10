@@ -97,11 +97,11 @@ This document contains step-by-step development tasks for building the helpdesk 
 - [x] Add pagination for large ticket lists
 
 ### 4.3 Ticket Creation Form
-- [ ] Create /tickets/new page with ticket submission form
-- [ ] Implement form with fields: subject, description (rich text editor), priority, category
-- [ ] Add drag-and-drop file upload with progress indicators
-- [ ] Implement client-side validation and error messages
-- [ ] Add success confirmation and redirect to ticket details after creation
+- [x] Create /tickets/new page with ticket submission form
+- [x] Implement form with fields: subject, description (rich text editor), priority, category
+- [x] Add drag-and-drop file upload with progress indicators
+- [x] Implement client-side validation and error messages
+- [x] Add success confirmation and redirect to ticket details after creation
 
 ### 4.4 Ticket Detail View
 - [ ] Create /tickets/[id] page showing full ticket details
