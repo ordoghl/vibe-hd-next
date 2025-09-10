@@ -65,11 +65,11 @@ This document contains step-by-step development tasks for building the helpdesk 
 - [x] Add SLA timer calculations for response and resolution times
 
 ### 3.2 Comment System APIs
-- [ ] Create API endpoint POST /api/tickets/[id]/comments for adding replies and internal comments
-- [ ] Implement rich text sanitization for comment content
-- [ ] Add authorization checks to ensure internal comments are agent-only
-- [ ] Create API endpoint GET /api/tickets/[id]/comments with proper visibility filtering
-- [ ] Implement comment edit and delete functionality for agents
+- [x] Create API endpoint POST /api/tickets/[id]/comments for adding replies and internal comments
+- [x] Implement rich text sanitization for comment content
+- [x] Add authorization checks to ensure internal comments are agent-only
+- [x] Create API endpoint GET /api/tickets/[id]/comments with proper visibility filtering
+- [x] Implement comment edit and delete functionality for agents
 
 ### 3.3 File Attachment APIs
 - [ ] Create API endpoint POST /api/tickets/[id]/attachments for file uploads with multipart form data
