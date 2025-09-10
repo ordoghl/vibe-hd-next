@@ -7,7 +7,7 @@ import { verifyTotp } from '@/lib/auth/totp';
 
 export async function POST(request: NextRequest) {
   try {
-    const { email, password, totpToken } = await request.json();
+    const { email, password, totpToken, rememberMe } = await request.json();
 
     if (!email || !password) {
       return NextResponse.json(
@@ -82,8 +82,8 @@ export async function POST(request: NextRequest) {
     }
 
     // Create session using centralized session management
-    const sessionToken = await createSession(user.id, user.role);
-    const expiresAt = getSessionExpiryDate(user.role);
+    const sessionToken = await createSession(user.id, user.role, rememberMe);
+    const expiresAt = getSessionExpiryDate(user.role, rememberMe);
 
     // Set session cookie
     const response = NextResponse.json({

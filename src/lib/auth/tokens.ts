@@ -19,14 +19,21 @@ export function generateMagicLinkToken(): string {
 export const SESSION_CONFIG = {
   CUSTOMER_EXPIRY_DAYS: 30,  // 30 days for customers
   AGENT_EXPIRY_DAYS: 7,      // 7 days for agents/admins/auditors
+  AGENT_REMEMBER_ME_DAYS: 30, // 30 days for agents with remember me
   COOKIE_NAME: 'session-token'
 } as const;
 
-// Calculate session expiry date based on user role
-export function getSessionExpiryDate(userRole: string): Date {
-  const days = userRole === 'customer' 
-    ? SESSION_CONFIG.CUSTOMER_EXPIRY_DAYS 
-    : SESSION_CONFIG.AGENT_EXPIRY_DAYS;
+// Calculate session expiry date based on user role and remember me option
+export function getSessionExpiryDate(userRole: string, rememberMe: boolean = false): Date {
+  let days: number;
+  
+  if (userRole === 'customer') {
+    days = SESSION_CONFIG.CUSTOMER_EXPIRY_DAYS;
+  } else if (rememberMe) {
+    days = SESSION_CONFIG.AGENT_REMEMBER_ME_DAYS;
+  } else {
+    days = SESSION_CONFIG.AGENT_EXPIRY_DAYS;
+  }
   
   return new Date(Date.now() + days * 24 * 60 * 60 * 1000);
 }

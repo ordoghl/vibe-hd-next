@@ -10,7 +10,7 @@ export interface SessionUser {
 }
 
 // Create a new session for a user
-export async function createSession(userId: string, userRole: string): Promise<string> {
+export async function createSession(userId: string, userRole: string, rememberMe: boolean = false): Promise<string> {
   // Clean up expired sessions for this user
   await prisma.session.deleteMany({
     where: {
@@ -21,7 +21,7 @@ export async function createSession(userId: string, userRole: string): Promise<s
 
   // Generate new session token
   const sessionToken = generateSessionToken();
-  const expiresAt = getSessionExpiryDate(userRole);
+  const expiresAt = getSessionExpiryDate(userRole, rememberMe);
 
   // Create session in database
   await prisma.session.create({

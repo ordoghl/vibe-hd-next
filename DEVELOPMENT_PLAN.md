@@ -116,10 +116,10 @@ This document contains step-by-step development tasks for building the helpdesk 
 ## Phase 5: Agent Portal UI
 
 ### 5.1 Agent Authentication
-- [ ] Create /agent/login page with email/password form
-- [ ] Add 2FA verification step when enabled
-- [ ] Implement remember me functionality with secure cookies
-- [ ] Add password reset flow for agents
+- [x] Create /agent/login page with email/password form
+- [x] Add 2FA verification step when enabled
+- [x] Implement remember me functionality with secure cookies
+- [x] Add password reset flow for agents
 
 ### 5.2 Agent Dashboard
 - [ ] Create /agent/dashboard with comprehensive ticket queue
