@@ -38,11 +38,11 @@ This document contains step-by-step development tasks for building the helpdesk 
 - [x] Create email template for magic link delivery with professional branding
 
 ### 2.2 Password Authentication (Agents/Admin)
-- [ ] Add password hash field to User model for agents and admins
-- [ ] Create API endpoint POST /api/auth/login for password-based authentication
-- [ ] Implement bcrypt password hashing and verification
-- [ ] Add support for optional TOTP-based 2FA for agents
-- [ ] Create API endpoint POST /api/auth/setup-2fa and POST /api/auth/verify-2fa
+- [x] Add password hash field to User model for agents and admins
+- [x] Create API endpoint POST /api/auth/login for password-based authentication
+- [x] Implement bcrypt password hashing and verification
+- [x] Add support for optional TOTP-based 2FA for agents
+- [x] Create API endpoint POST /api/auth/setup-2fa and POST /api/auth/verify-2fa
 
 ### 2.3 Session Management
 - [ ] Implement secure session token generation using crypto library
