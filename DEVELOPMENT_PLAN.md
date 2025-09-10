@@ -138,7 +138,7 @@ This document contains step-by-step development tasks for building the helpdesk 
 
 ### 5.4 Agent Tools
 - [x] Create canned response management system
-- [ ] Add ticket merge functionality for duplicate issues
+- [x] Add ticket merge functionality for duplicate issues
 - [ ] Implement ticket escalation workflow
 - [ ] Create keyboard shortcuts for common actions
 - [ ] Add agent performance metrics dashboard

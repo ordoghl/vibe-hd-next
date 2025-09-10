@@ -99,6 +99,15 @@ export default function AgentTicketDetail() {
   const [updatingStatus, setUpdatingStatus] = useState(false);
   const [updatingAssignment, setUpdatingAssignment] = useState(false);
   const [updatingPriority, setUpdatingPriority] = useState(false);
+  
+  // Merge functionality states
+  const [showMergeModal, setShowMergeModal] = useState(false);
+  const [mergeTargetTickets, setMergeTargetTickets] = useState<Ticket[]>([]);
+  const [selectedTargetTicket, setSelectedTargetTicket] = useState<string>('');
+  const [mergeReason, setMergeReason] = useState('');
+  const [searchingTickets, setSearchingTickets] = useState(false);
+  const [mergingTickets, setMergingTickets] = useState(false);
+  const [ticketSearchQuery, setTicketSearchQuery] = useState('');
 
   const ticketId = params.id as string;
 
@@ -196,6 +205,17 @@ export default function AgentTicketDetail() {
     const interval = setInterval(fetchTicket, 30000);
     return () => clearInterval(interval);
   }, [fetchTicket, fetchAgents, fetchCannedResponses]);
+
+  // Debounced ticket search for merge functionality
+  useEffect(() => {
+    if (!showMergeModal) return;
+    
+    const timeoutId = setTimeout(() => {
+      searchTicketsForMerge(ticketSearchQuery);
+    }, 300);
+
+    return () => clearTimeout(timeoutId);
+  }, [ticketSearchQuery, showMergeModal]);
 
   const handleReplySubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -368,6 +388,76 @@ export default function AgentTicketDetail() {
     setReplyContent(currentContent + separator + response.content);
     setShowCannedResponses(false);
     setCannedResponseSearch('');
+  };
+
+  // Merge functionality
+  const searchTicketsForMerge = async (query: string) => {
+    if (!query.trim()) {
+      setMergeTargetTickets([]);
+      return;
+    }
+
+    try {
+      setSearchingTickets(true);
+      const response = await fetch(`/api/tickets?search=${encodeURIComponent(query)}&status=open,in_progress,waiting_for_customer&limit=10`, {
+        credentials: 'include',
+      });
+      
+      if (!response.ok) throw new Error('Failed to search tickets');
+      
+      const data = await response.json();
+      // Filter out the current ticket from results
+      const filteredTickets = data.tickets.filter((t: Ticket) => t.id !== ticketId);
+      setMergeTargetTickets(filteredTickets);
+    } catch (err) {
+      console.error('Error searching tickets:', err);
+      setMergeTargetTickets([]);
+    } finally {
+      setSearchingTickets(false);
+    }
+  };
+
+  const handleMergeTicket = async () => {
+    if (!selectedTargetTicket || mergingTickets) return;
+
+    try {
+      setMergingTickets(true);
+      const response = await fetch(`/api/tickets/${ticketId}/merge`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        credentials: 'include',
+        body: JSON.stringify({
+          targetTicketId: selectedTargetTicket,
+          reason: mergeReason.trim() || undefined,
+        }),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to merge tickets');
+      }
+
+      const result = await response.json();
+      
+      // Show success message and redirect to target ticket
+      alert(`Successfully merged this ticket into ${result.targetTicket.ticketNumber}`);
+      router.push(`/agent/tickets/${selectedTargetTicket}`);
+    } catch (err) {
+      console.error('Error merging tickets:', err);
+      alert(err instanceof Error ? err.message : 'Failed to merge tickets. Please try again.');
+    } finally {
+      setMergingTickets(false);
+    }
+  };
+
+  const openMergeModal = () => {
+    setShowMergeModal(true);
+    setSelectedTargetTicket('');
+    setMergeReason('');
+    setTicketSearchQuery('');
+    setMergeTargetTickets([]);
   };
 
   const filteredCannedResponses = cannedResponses.filter(response => {
@@ -957,6 +1047,22 @@ export default function AgentTicketDetail() {
                       </button>
                     </div>
 
+                    {/* Merge Ticket */}
+                    {ticket.status !== 'closed' && user && ['agent', 'admin'].includes(user.role) && (
+                      <div className="mb-6">
+                        <h4 className="text-sm font-medium text-gray-700 mb-3">Ticket Actions</h4>
+                        <button
+                          onClick={openMergeModal}
+                          className="w-full inline-flex justify-center items-center px-3 py-2 border border-orange-300 shadow-sm text-sm font-medium rounded-md text-orange-700 bg-orange-50 hover:bg-orange-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500"
+                        >
+                          <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
+                          </svg>
+                          Merge Ticket
+                        </button>
+                      </div>
+                    )}
+
                     {/* Online Agents */}
                     <div className="mb-6">
                       <h4 className="text-sm font-medium text-gray-700 mb-3">Online Agents</h4>
@@ -1019,6 +1125,148 @@ export default function AgentTicketDetail() {
             ) : null}
           </div>
         </main>
+
+        {/* Merge Ticket Modal */}
+        {showMergeModal && (
+          <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+            <div className="relative top-20 mx-auto p-5 border w-full max-w-2xl shadow-lg rounded-md bg-white">
+              <div className="mt-3">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-lg font-medium text-gray-900">
+                    Merge Ticket {ticket?.ticketNumber}
+                  </h3>
+                  <button
+                    onClick={() => setShowMergeModal(false)}
+                    className="text-gray-400 hover:text-gray-600"
+                  >
+                    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  </button>
+                </div>
+
+                <div className="mb-4">
+                  <p className="text-sm text-gray-600">
+                    This will merge the current ticket into another ticket. All comments and attachments will be moved to the target ticket, and this ticket will be closed.
+                  </p>
+                </div>
+
+                {/* Search for target ticket */}
+                <div className="mb-4">
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Search for target ticket
+                  </label>
+                  <input
+                    type="text"
+                    value={ticketSearchQuery}
+                    onChange={(e) => setTicketSearchQuery(e.target.value)}
+                    placeholder="Search by ticket number, subject, or customer..."
+                    className="block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm text-gray-900"
+                  />
+                  {searchingTickets && (
+                    <p className="mt-1 text-xs text-gray-500">Searching...</p>
+                  )}
+                </div>
+
+                {/* Ticket selection */}
+                {mergeTargetTickets.length > 0 && (
+                  <div className="mb-4">
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Select target ticket
+                    </label>
+                    <div className="max-h-60 overflow-y-auto border border-gray-300 rounded-md">
+                      {mergeTargetTickets.map((targetTicket) => (
+                        <label
+                          key={targetTicket.id}
+                          className="flex items-start p-3 hover:bg-gray-50 cursor-pointer border-b border-gray-200 last:border-b-0"
+                        >
+                          <input
+                            type="radio"
+                            name="targetTicket"
+                            value={targetTicket.id}
+                            checked={selectedTargetTicket === targetTicket.id}
+                            onChange={(e) => setSelectedTargetTicket(e.target.value)}
+                            className="mt-1 h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300"
+                          />
+                          <div className="ml-3 flex-1 min-w-0">
+                            <div className="flex items-center space-x-2 mb-1">
+                              <span className="text-sm font-medium text-gray-900">
+                                {targetTicket.ticketNumber}
+                              </span>
+                              <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${getStatusBadgeColor(targetTicket.status)}`}>
+                                {formatStatus(targetTicket.status)}
+                              </span>
+                              <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${getPriorityBadgeColor(targetTicket.priority)}`}>
+                                {formatPriority(targetTicket.priority)}
+                              </span>
+                            </div>
+                            <p className="text-sm text-gray-700 line-clamp-2 mb-1">
+                              {targetTicket.subject}
+                            </p>
+                            <p className="text-xs text-gray-500">
+                              Customer: {targetTicket.customer.name || targetTicket.customer.email} • 
+                              Created: {formatDate(targetTicket.createdAt)}
+                            </p>
+                          </div>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {ticketSearchQuery && !searchingTickets && mergeTargetTickets.length === 0 && (
+                  <div className="mb-4 p-3 bg-yellow-50 border border-yellow-200 rounded-md">
+                    <p className="text-sm text-yellow-800">
+                      No open tickets found matching your search. Try a different search term.
+                    </p>
+                  </div>
+                )}
+
+                {/* Merge reason */}
+                <div className="mb-6">
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Merge reason (optional)
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={mergeReason}
+                    onChange={(e) => setMergeReason(e.target.value)}
+                    placeholder="Explain why these tickets are being merged..."
+                    className="block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm text-gray-900"
+                  />
+                </div>
+
+                {/* Action buttons */}
+                <div className="flex items-center justify-end space-x-3">
+                  <button
+                    onClick={() => setShowMergeModal(false)}
+                    disabled={mergingTickets}
+                    className="px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    onClick={handleMergeTicket}
+                    disabled={!selectedTargetTicket || mergingTickets}
+                    className="px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-orange-600 hover:bg-orange-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500 disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    {mergingTickets ? (
+                      <>
+                        <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
+                          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                        Merging...
+                      </>
+                    ) : (
+                      'Merge Tickets'
+                    )}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </AuthWrapper>
   );

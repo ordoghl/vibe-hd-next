@@ -52,7 +52,13 @@ export const GET = withAuth(async (request: AuthenticatedRequest) => {
 
     // Apply filters
     if (status) {
-      whereClause.status = status;
+      // Support comma-separated status values for merge functionality
+      const statusList = status.split(',').map(s => s.trim()).filter(Boolean);
+      if (statusList.length === 1) {
+        whereClause.status = statusList[0];
+      } else if (statusList.length > 1) {
+        whereClause.status = { in: statusList };
+      }
     }
 
     if (priority) {
@@ -67,12 +73,20 @@ export const GET = withAuth(async (request: AuthenticatedRequest) => {
       whereClause.assignedAgentId = assignedAgentId;
     }
 
-    // Search in subject and description
+    // Search in subject, description, ticket number, and customer info
     if (search) {
       whereClause.OR = [
         { subject: { contains: search, mode: 'insensitive' } },
         { description: { contains: search, mode: 'insensitive' } },
-        { ticketNumber: { contains: search, mode: 'insensitive' } }
+        { ticketNumber: { contains: search, mode: 'insensitive' } },
+        { 
+          customer: {
+            OR: [
+              { name: { contains: search, mode: 'insensitive' } },
+              { email: { contains: search, mode: 'insensitive' } }
+            ]
+          }
+        }
       ];
     }
 
