@@ -82,7 +82,7 @@ export default function LoginPage() {
             Sign in to Helpdesk
           </h2>
           <p className="mt-2 text-center text-sm text-gray-600">
-            Enter your email address and we'll send you a secure sign-in link
+            Enter your email address and we&apos;ll send you a secure sign-in link
           </p>
         </div>
 

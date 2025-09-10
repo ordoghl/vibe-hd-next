@@ -90,11 +90,11 @@ This document contains step-by-step development tasks for building the helpdesk 
 - [x] Add session persistence and automatic redirect after login
 
 ### 4.2 Customer Dashboard
-- [ ] Create /dashboard page showing list of customer's tickets
-- [ ] Implement ticket cards showing: ticket number, subject, status, priority, last update time
-- [ ] Add status badges with appropriate colors for visual distinction
-- [ ] Implement sorting and filtering options for ticket list
-- [ ] Add pagination for large ticket lists
+- [x] Create /dashboard page showing list of customer's tickets
+- [x] Implement ticket cards showing: ticket number, subject, status, priority, last update time
+- [x] Add status badges with appropriate colors for visual distinction
+- [x] Implement sorting and filtering options for ticket list
+- [x] Add pagination for large ticket lists
 
 ### 4.3 Ticket Creation Form
 - [ ] Create /tickets/new page with ticket submission form
